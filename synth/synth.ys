@@ -1,0 +1,23 @@
+#==============================================================================
+# synth.ys -- Yosys 综合脚本
+# 目标: 验证可综合性, 并显式检查无锁存器 (latches)。
+# 用法: yosys -s synth/synth.ys
+#==============================================================================
+read_verilog -sv rtl/sp_sram_1rw.v
+read_verilog -sv rtl/req_sink.v
+read_verilog -sv rtl/sram_arbiter2.v
+read_verilog -sv rtl/sram_dual_ctrl.v
+
+synth -top sram_dual_ctrl
+
+# ------------------------------------------------------------------
+# 锁存器检查: 综合后选中所有 DLATCH 类单元。
+# 若存在则 select 返回非空, 报告错误并以非零状态退出。
+# ------------------------------------------------------------------
+log "=== LATCH CHECK ==="
+select -clear
+select -assert-none t:$_DLATCH_P_ t:$_DLATCH_N_ t:$_DLATCH_R_ t:$_DLATCH_P t:$_DLATCH_N t:$_DLATCH t:$_DLATCHSR_P_ t:$_DLATCHSR_N_ %ci*
+log "OK: no latches inferred in synthesized design."
+
+# 资源/触发器统计
+stat

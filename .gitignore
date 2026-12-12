@@ -32,3 +32,12 @@ test-results/
 *.sqlite3-shm
 *.sqlite3-journal
 !*.traineddata.gz
+
+# RTL 仿真/综合产物
+sim/
+*.vcd
+*.lxt
+*.lxt2
+*.out
+*.fst
+synth/*.log
